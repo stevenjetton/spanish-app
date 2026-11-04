@@ -318,10 +318,40 @@ const SRC = {
   oxn: ["Oxnard College: Filipino numbers", "https://www.oxnardcollege.edu/sites/oxnardcollege/files/media/pdf_document/2024/oc_-_fili_-_numbers.pdf"],
   ltd: ["LearningTagalog.com: Days of the week", "https://learningtagalog.com/grammar/other_describing_words/expressing_time_frequency_or_duration/days_of_the_week.html"],
   ltu: ["LearningTagalog.com: The -um- affix", "https://learningtagalog.com/grammar/verbs/verb_affixes/um_rep2.html"],
-  ud:  ["Universal Dependencies: Tagalog treebank aspect forms", "https://universaldependencies.org/treebanks/tl_trg/tl_trg-feat-Aspect.html"]
+  ud:  ["Universal Dependencies: Tagalog treebank aspect forms", "https://universaldependencies.org/treebanks/tl_trg/tl_trg-feat-Aspect.html"],
+  tnp: ["TagalogNow: Tagalog pronouns chart", "https://tagalognow.com/learn/tagalog-pronouns"],
+  wkt: ["Wiktionary: Tagalog personal pronouns (inyo)", "https://en.wiktionary.org/wiki/inyo"],
+  lck: ["Tagalog Grammar Lite: ang, ng, sa forms and kita", "https://languagecrush.com/essays/666-system-tagalog-lite-appendix-a-ang-ng-sa-forms-and-kita"]
 };
 
 const DECKS = [
+  // Pronouns come in three sets that match the markers: ang (the topic), ng (possessor, or the doer of an
+  // object-focus verb) and sa (direction, and possession before the noun).
+  { id: "pronouns", name: "Pronouns", es: "Mga panghalip", cards: [
+    ["ako", "I (ang set)", "The topic of the sentence: Gutom ako = I'm hungry.", "tnp"],
+    ["ikaw", "you, one person (ang set)", "The full form, used at the start of a sentence: Ikaw ba si Ana? Ka is the short form.", "tnp"],
+    ["ka", "you, one person (ang set, short)", "Comes after a word and never starts a sentence: Gutom ka ba?", "tnp"],
+    ["siya", "he / she (ang set)", "Tagalog pronouns have no gender.", "tnp"],
+    ["tayo", "we, including you (ang set)", "Inclusive: the person you're talking to is part of the group. Tara, kain tayo!", "tnp"],
+    ["kami", "we, not including you (ang set)", "Exclusive: the listener isn't part of the group.", "tnp"],
+    ["kayo", "you, more than one (ang set)", "Also the polite way to say you to one older person.", "tnp"],
+    ["sila", "they (ang set)", "", "tnp"],
+    ["ko", "my; I as the doer (ng set)", "After a noun it means my: bahay ko = my house. With an -in or -an verb it's the doer: Kinain ko = I ate it.", "tnp"],
+    ["mo", "your, one person; you as the doer (ng set)", "pangalan mo = your name.", "tnp"],
+    ["niya", "his / her; he or she as the doer (ng set)", "", "tnp"],
+    ["natin", "our, including you (ng set)", "", "tnp"],
+    ["namin", "our, not including you (ng set)", "", "tnp"],
+    ["ninyo", "your, more than one (ng set)", "Often said niyo in conversation.", "wkt"],
+    ["nila", "their (ng set)", "", "tnp"],
+    ["akin", "me / mine (sa set)", "After sa it means to or for me: sa akin. It also comes before the noun: aking bahay = my house.", "tnp"],
+    ["iyo", "you / yours, one person (sa set)", "sa iyo = to you, for you.", "tnp"],
+    ["kaniya", "him / her / his / hers (sa set)", "Also spelled kanya.", "wkt"],
+    ["atin", "us / ours, including you (sa set)", "", "tnp"],
+    ["amin", "us / ours, not including you (sa set)", "", "tnp"],
+    ["inyo", "you / yours, more than one (sa set)", "", "wkt"],
+    ["kanila", "them / theirs (sa set)", "", "tnp"],
+    ["kita", "I … you (ko + ka in one word)", "Replaces ko and ka side by side: Mahal kita = I love you.", "lck"]
+  ]},
   { id: "survival", name: "Survival basics", es: "Mga pangunahin", cards: [
     ["Kumusta?", "Hello / How are you?", "", "tng"], ["Magandang umaga", "Good morning", "Until about 11 AM.", "tng"],
     ["Magandang tanghali", "Good midday", "About 11 AM to 1 PM.", "tng"], ["Magandang hapon", "Good afternoon", "", "tng"],
@@ -719,7 +749,7 @@ function render() {
 
 /* ================= HOME ================= */
 // Shown on the home screen so it's easy to tell whether an installed copy has picked up the latest update.
-const APP_VERSION = "2026-10-28 · drag-and-drop matching";
+const APP_VERSION = "2026-11-04 · pronoun flashcards";
 function viewHome(el) {
   const pts = S.days[today()] || 0, pct = Math.min(100, Math.round(pts / S.goal * 100));
   const due = totalDue(), nl = newLeft();
@@ -1007,7 +1037,10 @@ function viewQuiz(el, listen) {
     const all = DECKS.flatMap(d => d.cards);
     sub.items = shuffle(pool).slice(0, 10).map(c => {
       const rev = !listen && Math.random() < 0.5;
-      const distract = shuffle(all.filter(x => x[0] !== c[0])).slice(0, 3);
+      // Wrong answers come from the card's own deck when it has enough, so they're close calls
+      // (other pronouns for a pronoun) rather than giveaways.
+      const own = (allDecks().find(d => d.cards.includes(c)) || { cards: [] }).cards, from = own.length >= 4 ? own : all;
+      const distract = shuffle(from.filter(x => x[0] !== c[0] && x[1] !== c[1])).slice(0, 3);
       const opts = shuffle([c, ...distract]);
       return { c, rev, opts, ans: opts.indexOf(c) };
     });
