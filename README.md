@@ -1,7 +1,9 @@
 # spanish-app
+
+Home of Tara Usap (Tagalog). The repository keeps its old name because the installed app's link depends on it.
+
 ## Apps
 
-- **Habla Ya (Spanish):** `index.html`
 - **Tara Usap (Tagalog):** `tagalog/`, an installable offline web app.
 
 ### Install Tara Usap on your phone
